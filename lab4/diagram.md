@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    subgraph Konami_API["Konami Archive API (Зовнішня система)"]
+    subgraph Konami_API["Konami Archive API"]
         Start(["Початок процесу"])
         API_Send["Надіслати PUT /api/v1/characters/{id}/sync"]
         API_Verify["Обробити запит верифікації метаданих"]
@@ -13,7 +13,7 @@ flowchart TD
         EndNode(["Кінець процесу"])
     end
 
-    subgraph SyncController["SyncController (HTTP-шлюз)"]
+    subgraph SyncController["SyncController"]
         Ctrl_Recv["Прийняти запит та валідувати payload"]
         Ctrl_409["Мапінг у HTTP 409 Conflict"]
         Ctrl_404["Мапінг у HTTP 404 Not Found"]
@@ -21,7 +21,7 @@ flowchart TD
         Ctrl_200["Мапінг у HTTP 200 OK (final_status, canon_conflict)"]
     end
 
-    subgraph SyncService["SyncService (Оркестратор процесу)"]
+    subgraph SyncService["SyncService"]
         Svc_Start["syncCharacter(id, payload)"]
         Dec_Lock{"Блокування отримано?"}
         Svc_Err409["ConflictException: запис заблоковано"]
@@ -38,7 +38,7 @@ flowchart TD
         Svc_Ok["SyncResult(200, final_status, canon_conflict)"]
     end
 
-    subgraph LockCacheManager["LockCacheManager (Блокування та TTL-кеш)"]
+    subgraph LockCacheManager["LockCacheManager"]
         LCM_Acq["acquireLock(id)"]
         LCM_Rel404["releaseLock(id)"]
         LCM_Rel504["releaseLock(id)"]
@@ -46,17 +46,11 @@ flowchart TD
         LCM_Rel200["releaseLock(id)"]
     end
 
-    subgraph Character_Entity["Character (Сутність БД)"]
-        Char_Find["findById(id)"]
-        Char_Upd["updateStatus(id, status, has_canon_conflict = true)"]
-    end
-
-    subgraph Snake_Entity["Snake (Сутність БД)"]
-        Snake_Sync["syncProfile(id, payload.snakeProfile)"]
-    end
-
-    subgraph Game_Entity["Game (Сутність БД)"]
-        Game_Loop["validateChronOrderUnique(game.id, game.chron_order)"]
+    subgraph Domain_Entities["Domain Entities"]
+        Char_Find["Character.findById(id)"]
+        Char_Upd["Character.updateStatus(id, status, has_canon_conflict = true)"]
+        Snake_Sync["Snake.syncProfile(id, payload.snakeProfile)"]
+        Game_Loop["Game.validateChronOrderUnique(game.id, game.chron_order)"]
         Dec_Loop{"Усі ігри перевірено?"}
     end
 
@@ -73,7 +67,7 @@ flowchart TD
     Ctrl_409 --> API_409
     API_409 --> EndNode
 
-    %% Пошук персонажа
+    %% Пошук персонажа в Domain Entities
     Dec_Lock -->|"Так (true)"| Char_Find
     Char_Find --> Dec_Exist
 
@@ -84,7 +78,7 @@ flowchart TD
     Ctrl_404 --> API_404
     API_404 --> EndNode
 
-    %% Запит верифікації та обробка таймауту (504 Gateway Timeout)
+    %% Верифікація метаданих та обробка таймауту (504 Gateway Timeout)
     Dec_Exist -->|"Так (знайдено)"| Svc_ReqVerify
     Svc_ReqVerify --> API_Verify
     API_Verify --> Dec_Timeout
