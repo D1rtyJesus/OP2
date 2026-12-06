@@ -1,3 +1,4 @@
+```mermaid
 flowchart TB
     %% Зовнішні системи та актори (поза межею MGS Lore System)
     Reader["Reader / Browser<br/>(Зовнішній актор: перегляд каталогу та таймлайну)"]
@@ -64,12 +65,12 @@ flowchart TB
     KonamiAPI -->|"Provided: ICharacterSyncAPI<br/>PUT /api/v1/characters/{id}/sync"| SyncCtrl
     SyncSvc -->|"Required: IKonamiVerificationClient<br/>Запит верифікації метаданих (timeout -> 504)"| KonamiAPI
 
-    %% Стилізація для візуального розмежування контурів на GitHub
-    style SystemBoundary fill:#f8fafc,stroke:#1e293b,stroke-width:2px,stroke-dasharray: 6 4
-    style UILayer fill:#eff6ff,stroke:#3b82f6,stroke-width:1px
-    style APILayer fill:#f0fdf4,stroke:#22c55e,stroke-width:1px
-    style ServiceLayer fill:#fefce8,stroke:#eab308,stroke-width:1px
-    style DataAccessLayer fill:#fdf4ff,stroke:#a855f7,stroke-width:1px
-    style StorageLayer fill:#fff1f2,stroke:#f43f5e,stroke-width:1px
-    style Reader fill:#e2e8f0,stroke:#475569,stroke-width:1px
-    style KonamiAPI fill:#e2e8f0,stroke:#475569,stroke-width:1px
+    %% Стилізація для візуального розмежування контурів на GitHub (із контрастним текстом для темної теми)
+    style SystemBoundary fill:#f8fafc,stroke:#1e293b,stroke-width:2px,stroke-dasharray: 6 4,color:#0f172a
+    style UILayer fill:#eff6ff,stroke:#3b82f6,stroke-width:1px,color:#0f172a
+    style APILayer fill:#f0fdf4,stroke:#22c55e,stroke-width:1px,color:#0f172a
+    style ServiceLayer fill:#fefce8,stroke:#eab308,stroke-width:1px,color:#0f172a
+    style DataAccessLayer fill:#fdf4ff,stroke:#a855f7,stroke-width:1px,color:#0f172a
+    style StorageLayer fill:#fff1f2,stroke:#f43f5e,stroke-width:1px,color:#0f172a
+    style Reader fill:#e2e8f0,stroke:#475569,stroke-width:1px,color:#0f172a
+    style KonamiAPI fill:#e2e8f0,stroke:#475569,stroke-width:1px,color:#0f172a
