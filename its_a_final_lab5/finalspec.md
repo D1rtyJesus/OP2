@@ -3,20 +3,20 @@ Main goal:
 
 Межа системи та учасники(Components & External Integrations):
 - Зовнішні системи(поза межею MGS Lore System):
+  - Reader/Browser: зовнішній персонаж для перегляду каталогу персонажів та хронології ігор.
   - Konami Archive API: зовнішнє джерело канонічних метаданих, яке ініціює PUT /api/v1/characters/{id}/sync та відповідає на запити верифікації.
-  - Web Browser / Lore Editor (якщо UI виноситься за межу бекенду) або внутрішній шар UI.
 - Внутрішні компоненти системи (всередині межі MGS Lore System):
-  - UI шар: Lore Web UI (інтерфейс перегляду персонажів, хронології ігор та ручного розв'язання конфліктів канону has_canon_conflict).
+  - UI шар: Lore Web UI(read-only інтерфейс перегляду карток персонажів, хронології ігор та індикатора has_canon_conflict за REQ-UB-01, REQ-ST-02 і ADR-002).
   - API / Gateway шар: SyncController(REST-шлюз, прийом запитів, валідація payload, мапінг винятків у HTTP-статуси 200, 404, 409, 504).
   - Шар бізнес-логіки (Services): SyncService(оркестрація UC-2, звірка final_status, паралельне оновлення профілю клона та перевірка Game.chron_order), LockCacheManager(песимістичні блокування acquireLock/releaseLock та керування TTL-кешем на 24 години).
-  - Шар доступу до даних (Data Access): LoreRepository (репозиторії для сутностей Character, Snake, Game з 1 лаби).
-  - Шар збереження даних(Storage / DB): PostgreSQL Database (основне сховище сутностей Character, Snake, Game), Redis Store(сховище блокувань та 24-годинного кешу для LockCacheManager).
+  - Шар доступу до даних(Data Access): CharacterRepository, SnakeRepository, GameRepository(окремі репозиторії для сутностей Character, Snake, Game з 1 лаби).
+  - Шар збереження даних(Storage/DB): PostgreSQL Database (основне сховище сутностей Character, Snake, Game), Redis Store(сховище блокувань та 24-годинного кешу для LockCacheManager).
 
 Provided та Required інтерфейси:
 - ICharacterSyncAPI (Provided від SyncController для Konami Archive API та Lore Web UI): методи синхронізації та читання метаданих.
 - IKonamiVerificationClient (Required від SyncService до Konami Archive API): запит верифікації метаданих перед фіксацією змін.
 - ILockCacheService (Provided від LockCacheManager, Required для SyncService): acquireLock, releaseLock, invalidateCache.
-- ILoreRepository (Provided від LoreRepository, Required для SyncService): findById, updateStatus, syncProfile, validateChronOrderUnique.
+- ILoreRepository(Provided від CharacterRepository, SnakeRepository та GameRepository, Required для SyncService): findById, updateStatus, syncProfile, validateChronOrderUnique.
 - ISqlStorage / ICacheStorage (Required від Data Access та LockCacheManager до PostgreSQL і Redis).
 
 Головні цілі:
